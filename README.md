@@ -16,9 +16,9 @@ Standard linear regression does not work well on legal billing data because:
 To handle this, the script splits the problem into two steps (a **two-stage hurdle approach**):
 
 **Stage 1 — Will a write-off happen? (Logistic Regression)**
-Uses all closed matters (`full.xlsx`) to predict the probability (`prob_shortfall`) that a matter ends with a positive shortfall (`flag = 1`), based on matter `Duration`, `Matter_Type`, and their interaction.
+Uses all closed matters (`synthetic_data_full.csv`) to predict the probability (`prob_shortfall`) that a matter ends with a positive shortfall (`flag = 1`), based on matter `Duration`, `Matter_Type`, and their interaction.
 **Stage 2 — How big will the write-off be? (Gamma GLM)**
-Uses only matters with positive shortfalls (`shortfalls.xlsx`) to estimate the dollar amount (`Possible_Shortfall`) using a Gamma distribution with a log link, which handles right-skewed positive dollar values.
+Uses only matters with positive shortfalls (`synthetic_data_positive.csv`) to estimate the dollar amount (`Possible_Shortfall`) using a Gamma distribution with a log link, which handles right-skewed positive dollar values.
 **Combined Expected Shortfall**
 Multiplies the probability from Stage 1 by the predicted dollar amount from Stage 2 (`expected_value = prob_shortfall * Possible_Shortfall`), then checks overall accuracy using **MAE** and **RMSE**.
 
