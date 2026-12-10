@@ -39,13 +39,13 @@ Comparing mean and median positive shortfalls across the seven practice areas sh
 
 | Practice Area | Mean Shortfall ($) | Median Shortfall ($) |
 | :--- | :---: | :---: |
-| `MatterType1` | $1,391.58 | *(add median)* |
-| `MatterType2` | $785.33 | *(add median)* |
-| `MatterType3` | $1,433.33 | *(add median)* |
-| `MatterType4` | $365.84 | *(add median)* |
-| `MatterType5` | $468.52 | *(add median)* |
-| `MatterType6` | $800.19 | *(add median)* |
-| `MatterType7` | $1,465.82 | *(add median)* |
+| `MatterType1` | $1,391.58 | 612.50 |
+| `MatterType2` | $785.33 | 907.50 |
+| `MatterType3` | $1,433.33 | 1400.00 |
+| `MatterType4` | $365.84 | 80.00 |
+| `MatterType5` | $468.52 | 236.25 |
+| `MatterType6` | $800.19 | 483.25 |
+| `MatterType7` | $1,465.82 | 605.00 |
 
 **Cross-Practice Spread:** Average write-off severity ranges nearly fourfold from `MatterType4` ($365.84) to `MatterType7` ($1,465.82), supporting the inclusion of `Matter_Type` and its interaction with `Duration` in both stages of the hurdle model.
 
