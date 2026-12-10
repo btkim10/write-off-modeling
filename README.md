@@ -2,11 +2,6 @@
 Built a two-stage hurdle generalized linear modeling (GLM) script in R—combining logistic regression for write-off probability with a Gamma GLM for shortfall size—to evaluate billing realization across practice areas, paired with ANOVA significance tests, and Cook's distance outlier checks.
 
 ---
-# Matter Billing Realization & Write-Off Modeling
-
-An R statistical modeling script that estimates the likelihood and expected dollar size of legal billing write-offs (shortfalls) across practice areas, paired with upstream SQL Server and Metabase data checks.
-
----
 
 ## Why Use a Two-Stage Model?
 Standard linear regression does not work well on legal billing data because:
@@ -17,8 +12,10 @@ To handle this, the script splits the problem into two steps (a **two-stage hurd
 
 **Stage 1 — Will a write-off happen? (Logistic Regression)**
 Uses all closed matters (`synthetic_data_full.csv`) to predict the probability (`prob_shortfall`) that a matter ends with a positive shortfall (`flag = 1`), based on matter `Duration`, `Matter_Type`, and their interaction.
+
 **Stage 2 — How big will the write-off be? (Gamma GLM)**
 Uses only matters with positive shortfalls (`synthetic_data_positive.csv`) to estimate the dollar amount (`Possible_Shortfall`) using a Gamma distribution with a log link, which handles right-skewed positive dollar values.
+
 **Combined Expected Shortfall**
 Multiplies the probability from Stage 1 by the predicted dollar amount from Stage 2 (`expected_value = prob_shortfall * Possible_Shortfall`), then checks overall accuracy using **MAE** and **RMSE**.
 
@@ -26,7 +23,9 @@ Multiplies the probability from Stage 1 by the predicted dollar amount from Stag
 
 ## Diagnostics & Exploratory Charts
 **Distribution & Correlations:** Uses `GGally::ggpairs()` and log-scale boxplots (`ggplot2`) to compare shortfall amounts, matter duration, and timekeeper counts across practice areas.
+
 **Variable Significance:** Uses `anova()` with Chi-Square (Stage 1) and F-tests (Stage 2) to check whether `Duration`, `Matter_Type`, and their interaction significantly improve the models.
+
 **Outlier Detection:** Plots **Cook's Distance** (`which = 4`) on the Gamma model to flag high-leverage outliers (such as fixed-fee matters with unusually long durations) for review.
 
 ![Shortfall Boxplot](outputs/shortfall_boxplot.png)
@@ -49,6 +48,7 @@ Comparing mean and median positive shortfalls across the seven practice areas sh
 | `MatterType7` | $1,465.82 | 605.00 |
 
 **Cross-Practice Spread:** Average write-off severity ranges nearly fourfold from `MatterType4` ($365.84) to `MatterType7` ($1,465.82), supporting the inclusion of `Matter_Type` and its interaction with `Duration` in both stages of the hurdle model.
+
 **Right-Skewed Distributions:** Where means substantially exceed medians, a small number of large write-offs pull the average upward—supporting the choice of a Gamma GLM with a log link over standard linear regression.
 
 ## Key Findings (Stage 1: Write-Off Incidence)
@@ -100,8 +100,9 @@ While the summary() shows wide standard errors relative to the baseline practice
 | `Matter_Type` | 6 | 88.27 | 3,318.6 | `< 2.2e-16` (`***`) |
 | `Duration:Matter_Type` | 6 | 20.62 | 3,298.0 | `0.002147` (`**`) |
 
-* **Primary Driver:** `Matter_Type` accounts for the largest drop in deviance (**88.27** on 6 df), showing that baseline write-off risk varies substantially by practice area.
-* **Interaction Effect:** Retaining `Duration:Matter_Type` cuts deviance by another **20.62** ($p = 0.0021$) and improves AIC from **3,334.6** to **3,326.0**, confirming that matter duration affects write-off risk differently depending on the practice area.
+**Primary Driver:** `Matter_Type` accounts for the largest drop in deviance (**88.27** on 6 df), showing that baseline write-off risk varies substantially by practice area.
+
+**Interaction Effect:** Retaining `Duration:Matter_Type` cuts deviance by another **20.62** ($p = 0.0021$) and improves AIC from **3,334.6** to **3,326.0**, confirming that matter duration affects write-off risk differently depending on the practice area.
 
 ### Stage 2 Gamma GLM Regression Summary (`Shortfall_Amount ~ Duration * Matter_Type`)
 
