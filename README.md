@@ -2,11 +2,6 @@
 Built a two-stage hurdle generalized linear modeling (GLM) script in R—combining logistic regression for write-off probability with a Gamma GLM for shortfall size—to evaluate billing realization across practice areas, paired with ANOVA significance tests, and Cook's distance outlier checks.
 
 ---
-# Matter Billing Realization & Write-Off Modeling
-
-An R statistical modeling script that estimates the likelihood and expected dollar size of legal billing write-offs (shortfalls) across practice areas, paired with upstream SQL Server and Metabase data checks.
-
----
 
 ## Why Use a Two-Stage Model?
 Standard linear regression does not work well on legal billing data because:
