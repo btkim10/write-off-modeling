@@ -139,14 +139,3 @@ While the summary() shows wide standard errors relative to the baseline practice
 Main Effects Matter Most for Severity: Once a write-off occurs ($n = 675$), both Duration ($F = 4.61, p = 0.032$) and Matter_Type ($F = 10.27, p < 0.0001$) significantly explain how large the dollar shortfall will be.
 
 Interaction Contrast Between Stages: Unlike Stage 1 (where Duration:Matter_Type was statistically significant at $p = 0.0021$), the interaction term is not significant in Stage 2 ($F = 0.71, p = 0.639$). In other words, practice area and duration shift whether a write-off happens in combination, whereas once a write-off occurs, practice area and duration scale the dollar size independently.
-
-## Repository Structure
-
-```text
-├── README.md
-├── .gitignore                   # Keeps local Excel files out of GitHub
-├── matter_writeoff_model.R      # Main R script
-└── outputs/
-    ├── pairs_plot.png
-    ├── shortfall_boxplot.png
-    └── cooks_distance.png
