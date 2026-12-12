@@ -53,7 +53,7 @@ For MatterType6, the number of timekeepers had a weak negative correlation with 
 Considerations: For MatterType3, there was a strong correlation between the two predictor variables which means the existence of multicollinearity. 
 To check if duration and number_of_timekeepers interact with each other (rather than just correlating), you would need to see whether the relationship between Duration and Shortfall_Amount changes across different levels of number_of_timekeepers.
 
-## Practice Area Shortfall
+## Matter Type Shortfalls
 
 **summary(stage_1_logistic)**
 
@@ -71,14 +71,11 @@ glm(formula = Shortfall ~ Duration + Matter_Type + number_of_timekeepers, family
 | Matter_TypeMatterType6 | 3.079451     | 0.518678       | 5.937       | 2.90e-09 ***  |
 | Matter_TypeMatterType7 | 2.311561     | 0.315189       | 7.334       | 2.24e-13 ***  |
 | number_of_timekeepers  | 0.340718     | 0.029598       | 11.512      | < 2.0e-16 *** |
-
-(Dispersion parameter for binomial family taken to be 1)
-
+<sub>(Dispersion parameter for binomial family taken to be 1)
 Null deviance: 3422.5  on 3476  degrees of freedom
 Residual deviance: 3139.6  on 3468  degrees of freedom
 AIC: 3157.6
-
-Number of Fisher Scoring iterations: 6
+Number of Fisher Scoring iterations: 6</sub>
 
 The above summary indicates the signficance of the coefficients (as p value for all predictor variables are less than 0.05)
 
