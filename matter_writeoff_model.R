@@ -6,15 +6,24 @@ library(GGally)
 options(scipen = 999)
 
 # 1. Load Data (update paths locally; keep data/ in .gitignore)
-df_shortfalls <- read("Data/synthetic_data_positive.csv") # Positive shortfalls only (> 0)
-df_full <- read("Data/synthetic_data_full.csv")       # All matters (including <= 0 surpluses)
+df_shortfalls <- read.csv("Data/synthetic_data_positive.csv") # Positive shortfalls only (> 0)
+df_full <- read.csv("Data/synthetic_data_full.csv")       # All matters (including <= 0 surpluses)
 
-# 2. Exploratory Visuals & Summary Stats
-p1 <- ggpairs(
-  df_shortfalls, 
-  columns = c("Duration", "number_of_timekeepers", "Shortfall_Amount"), 
-  mapping = aes(color = Matter_Type)
-)
+# 2. Exploratory Visuals & Summary Stats - created multiple GGplots filtered into groups of 3 matter types by filtering (for visibility)
+p1 <- df_shortfalls %>%
+  filter(Matter_Type %in% c("MatterType1", "MatterType2", "MatterType3")) %>%
+  ggpairs(
+    columns = c("Duration", "number_of_timekeepers", "Shortfall_Amount"), 
+    mapping = aes(color = Matter_Type)
+  )
+p1.1 <- df_shortfalls %>%
+  filter(Matter_Type %in% c("MatterType4", "MatterType5", "MatterType6","MatterType7")) %>%
+  ggpairs(
+    columns = c("Duration", "number_of_timekeepers", "Shortfall_Amount"), 
+    mapping = aes(color = Matter_Type)
+  )
+
+
 ggsave("outputs/pairs_plot.png", p1, width = 9, height = 7)
 
 p2 <- ggplot(data = df_shortfalls, aes(x = Matter_Type, y = Shortfall_Amount)) +

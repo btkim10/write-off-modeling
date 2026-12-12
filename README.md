@@ -1,28 +1,25 @@
 # Matter Billing Realization & Write-Off Modeling
-Built a two-stage hurdle generalized linear modeling (GLM) script in R—combining logistic regression for write-off probability with a Gamma GLM for shortfall size—to evaluate billing realization across practice areas, paired with ANOVA significance tests, and Cook's distance outlier checks.
+- Evaluated the shortfall between billed time and the actual cash collected across different Matter Types. The binary response variable was indicated whether a shortfall occured (yes = 1 and no = 0). The predictors were the number of timekeepers, the duration of the matter (days) and the matter type. 
 
----
+- A shortfall occurs when the cash received is less than time-billed. Matters where cash received equals or exceeds time-billed, are grouped together as no shortfall. 
 
-## Why Use a Two-Stage Model?
-Standard linear regression does not work well on legal billing data because:
+- Combined a logistic regression for write-off probability with a Gamma GLM for shortfall size  with ANOVA significance tests, and Cook's distance outlier checks.
+
+## Issues and Solutions: 
+Standard linear regression does not work well for this data set because:
 **Many matters have zero write-offs** (or even a billing surplus where `Shortfall_Amount < 0`).
-**Positive write-offs are heavily skewed**, with a small number of matters incurring very large shortfalls.
+**Positive write-offs are heavily skewed**, with a small number of matters incurring very large shortfalls (for e.g. ongoing matters that have an uncertain end date)
 
-To handle this, the script splits the problem into two steps (a **two-stage hurdle approach**):
+Therefore a **two-stage hurdle approach** was used to divide the problem into two stages: 
 
-**Stage 1 — Will a write-off happen? (Logistic Regression)**
-Uses all closed matters (`synthetic_data_full.csv`) to predict the probability (`prob_shortfall`) that a matter ends with a positive shortfall (`flag = 1`), based on matter `Duration`, `Matter_Type`, and their interaction.
+**Stage 1: Will a write-off happen? (Logistic Regression)**
+Uses all closed matters (`synthetic_data_full.csv`) to predict the probability (`prob_shortfall`) that a matter ends with a positive shortfall (`shortfall = 1`), based on matter `Duration`, `Matter_Type` and `number of timekeepers` that worked on the matter. 
 
-**Stage 2 — How big will the write-off be? (Gamma GLM)**
+**Stage 2: How big will the write-off be? (Gamma GLM)**
 Uses only matters with positive shortfalls (`synthetic_data_positive.csv`) to estimate the dollar amount (`Possible_Shortfall`) using a Gamma distribution with a log link, which handles right-skewed positive dollar values.
 
 **Combined Expected Shortfall**
 Multiplies the probability from Stage 1 by the predicted dollar amount from Stage 2 (`expected_value = prob_shortfall * Possible_Shortfall`), then checks overall accuracy using **MAE** and **RMSE**.
-
----
-
-## Diagnostics & Exploratory Charts
-**Distribution & Correlations:** Uses `GGally::ggpairs()` and log-scale boxplots (`ggplot2`) to compare shortfall amounts, matter duration, and timekeeper counts across practice areas.
 
 **Variable Significance:** Uses `anova()` with Chi-Square (Stage 1) and F-tests (Stage 2) to check whether `Duration`, `Matter_Type`, and their interaction significantly improve the models.
 
@@ -32,121 +29,194 @@ Multiplies the probability from Stage 1 by the predicted dollar amount from Stag
 ![Cook's Distance](outputs/cooks_distance.png)
 
 ---
+## Diagnostics & Exploratory Charts
+**Distribution & Correlations:** 
+![GGPairs Plot](outputs/pairs_plot1.png)
+Duration and shortfall
+For MatterType1, the duration of the matter (in days) had a weak correlation with the shortfall amount. MatterType7 was slightly less weaker than MatterType1. However, for MatterType3, the correlation was very strong (0.959). For MatterType7 the correlation between duration and shortfall amount was 'very' significant (***).
 
+Number of timekeepers and shortfall
+For MatterType1, the number of timekeepers had a weak negative correlation with the shortfall amount (-0.171). MatterType7 had a weak positive correlation (0.267), slightly stronger in magnitude than MatterType1. However, for MatterType3, the correlation was strong (0.846). For MatterType7, the correlation between the number of timekeepers and shortfall amount was 'very' significant (***).
+
+![GGPairs Plot](outputs/pairs_plot2.png)
+Duration and Shortfall_Amount
+For MatterType4 and MatterType5, the duration of the matter (in days) had weak correlations with the shortfall amount (-0.113 and 0.053, respectively). MatterType6 showed a moderate positive correlation (0.421). However, for MatterType2, the correlation was near-perfect and statistically significant (0.999*).
+
+number_of_timekeepers and Shortfall_Amount
+For MatterType6, the number of timekeepers had a weak negative correlation with the shortfall amount (-0.099). MatterType5 had a weak positive correlation (0.189*) that was statistically significant, while MatterType4 showed a moderate positive correlation (0.359). For MatterType2, no correlation could be computed (NA) due to zero variance in the number of timekeepers. 
+
+Considerations: For MatterType3, there was a strong correlation between the two predictor variables which means the existence of multicollinearity. 
+To check if duration and number_of_timekeepers interact with each other (rather than just correlating), you would need to see whether the relationship between Duration and Shortfall_Amount changes across different levels of number_of_timekeepers.
+
+---
 ### Practice Area Shortfall Summary (Anonymized)
 
-Comparing mean and median positive shortfalls across the seven practice areas shows substantial variation in write-off severity:
+## Analysis of Deviance Table
 
-| Practice Area | Mean Shortfall ($) | Median Shortfall ($) |
-| :--- | :---: | :---: |
-| `MatterType1` | $1,391.58 | 612.50 |
-| `MatterType2` | $785.33 | 907.50 |
-| `MatterType3` | $1,433.33 | 1400.00 |
-| `MatterType4` | $365.84 | 80.00 |
-| `MatterType5` | $468.52 | 236.25 |
-| `MatterType6` | $800.19 | 483.25 |
-| `MatterType7` | $1,465.82 | 605.00 |
+Model: binomial, link: logit
+Response: Shortfall
+Terms added sequentially (first to last)
 
-**Cross-Practice Spread:** Average write-off severity ranges nearly fourfold from `MatterType4` ($365.84) to `MatterType7` ($1,465.82), supporting the inclusion of `Matter_Type` and its interaction with `Duration` in both stages of the hurdle model.
+| Term                  | Df | Deviance | Resid. Df | Resid. Dev | Pr(>Chi)                   |
+| --------------------- | -- | -------- | --------- | ---------- | -------------------------- |
+| NULL                  |    |          | 3476      | 3422.5     |                            |
+| Duration              | 1  | 59.784   | 3475      | 3362.7     | 0.00000000000001059 ***    |
+| Matter_Type           | 6  | 90.588   | 3469      | 3272.1     | < 0.00000000000000022 ***  |
+| number_of_timekeepers | 1  | 132.520  | 3468      | 3139.6     | < 0.00000000000000022 ***  |
 
-**Right-Skewed Distributions:** Where means substantially exceed medians, a small number of large write-offs pull the average upward—supporting the choice of a Gamma GLM with a log link over standard linear regression.
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-## Key Findings (Stage 1: Write-Off Incidence)
+All of the predictor variables are highly statistically signficant to the response variable as the p values are close to 0. In other words, adding the predictor terms explain signficantly more deviance. 
 
-## Stage 1 Logistic Regression (`flag ~ Duration * Matter_Type`)
+The order of fit was also considered in the next ANOVA table where the duration is dropped:
 
-| **Term**                   | **Estimate** | **Std. Error** | **z-value** | **p-value** | **Sig.** |
-| -------------------------- | ------------ | -------------- | ----------- | ----------- | -------- |
-| `(Intercept)`              | -2.9857      | 0.4431         | -6.738      | `< 0.0001`  | `***`    |
-| `Duration`                 | -0.0006      | 0.0007         | -0.871      | 0.3836      |          |
-| `Matter_Type: MatterType2` | 1.5587       | 2.3247         | 0.670       | 0.5025      |          |
-| `Matter_Type: MatterType3` | 1.8913       | 1.7853         | 1.059       | 0.2894      |          |
-| `Matter_Type: MatterType4` | 2.3646       | 0.7396         | 3.197       | 0.0014      | `**`     |
-| `Matter_Type: MatterType5` | 1.5363       | 0.4533         | 3.389       | 0.0007      | `***`    |
-| `Matter_Type: MatterType6` | 3.6617       | 1.0461         | 3.500       | 0.0005      | `***`    |
-| `Matter_Type: MatterType7` | 2.0321       | 0.4499         | 4.517       | `< 0.0001`  | `***`    |
-| `Duration × MatterType2`   | 0.0014       | 0.0072         | 0.190       | 0.8491      |          |
-| `Duration × MatterType3`   | -0.0025      | 0.0116         | -0.216      | 0.8287      |          |
-| `Duration × MatterType4`   | -0.0009      | 0.0018         | -0.526      | 0.5987      |          |
-| `Duration × MatterType5`   | 0.0006       | 0.0007         | 0.811       | 0.4175      |          |
-| `Duration × MatterType6`   | -0.0012      | 0.0010         | -1.136      | 0.2560      |          |
-| `Duration × MatterType7`   | 0.0001       | 0.0007         | 0.093       | 0.9260      |          |
+## Anova where Duration is dropped from the model:
+Model:
+Shortfall ~ Duration + Matter_Type + number_of_timekeepers
 
-Across **3,478 closed matters**, the Stage 1 logistic regression (`flag ~ Duration * Matter_Type`) reveals that **practice area and not matter duration drives the likelihood of a billing shortfall**:
+                      |  Df |   Deviance  |  AIC      |   LRT      |        Pr(>Chi)  
+--------------------- |---- |-------------|-----------|----------- |----------------------------
+<none>                |     |   3139.6    |  3157.6   |            |                 
+Duration              |  1  |   3246.6    |  3262.6   |   106.98   |   < 0.00000000000000022 ***
+Matter_Type           |  6  |   3294.1    |  3300.1   |   154.52   |   < 0.00000000000000022 ***
+number_of_timekeepers |  1  |   3272.1    |  3288.1   |   132.52   |   < 0.00000000000000022 ***
 
-**Practice Area Drives Write-Off Likelihood::** Compared to the baseline `MatterType1`, matters in `MatterType4` ($p = 0.0014$), `MatterType5` ($p = 0.0007$), `MatterType6` ($p = 0.0005$), and `MatterType7` ($p < 0.0001$) show statistically significant increases in write-off probability. This means matters in those four practice areas are significantly more likely to incur a write-off.
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-**Duration:** Neither matter `Duration` ($p = 0.384$) nor its interaction with practice area ($p > 0.25$) significantly affects whether a shortfall occurs.
+Duration and number_of_timekeepers was positively correlated which means the variation due to duration alone (59.784) would have been masked by the number_of_timekeepers due to the signficant positive correlation. Which is expected as longer matters is likely to have more people involved in the matter (i.e. higher number of timekeepers). If we remove matter_type and number_of_timekeepers the deviance of Duration is 3246.6 (see the below table). 
 
-**Overall Model Fit:** Across $n = 3,478$ matters, adding Matter_Type and Duration reduces deviance from 3,422.9 (null) to 3,298.0 (residual) which confirms explanatory power over an intercept-only baseline. 
+When controlling for the other predictors that mask Duration's effect (Matter_Type and number_of_timekeepers), the deviance uniquely explained by Duration is 106.98 (calculated by subtracting the full model's residual deviance from the reduced model's residual deviance with Duration removed: 3246.57 - 3139.59).
 
-### Stage 1 Analysis of Deviance (Likelihood Ratio Chi-Square Test)
+## summary(stage_1_logistic)
 
-| **Term Added Sequentially** | **Df** | **Deviance Reduction** | **Residual Df** | **Residual Deviance** | **p-value (χ2)** | **Sig.** |
-| --------------------------- | ------ | ---------------------- | --------------- | --------------------- | ---------------- | -------- |
-| `NULL`                      | —      | —                      | 3,477           | 3,422.9               | —                |          |
-| `Duration`                  | 1      | 16.055                 | 3,476           | 3,406.9               | `0.000062`       | `***`    |
-| `Matter_Type`               | 6      | 88.265                 | 3,470           | 3,318.6               | `< 0.0001`       | `***`    |
-| `Duration:Matter_Type`      | 6      | 20.620                 | 3,464           | 3,298.0               | `0.002147`       | `**`     |
+Call:
+glm(formula = Shortfall ~ Duration + Matter_Type + number_of_timekeepers, family = binomial(link = "logit"), data = df_full)
 
-*(Significance codes: `***` $p < 0.001$, `**` $p < 0.01$, `\*` $p < 0.05$)*
+Coefficients
+| Term                    | Estimate  | Std. Error | z value | Pr(>|z|)                  |
+| ----------------------- | --------- | ---------- | ------- | ------------------------- |
+| (Intercept)             | -3.758472 | 0.328419   | -11.444 | < 0.0000000000000002 ***  |
+| Duration                | -0.001085 | 0.000115   | -9.437  | < 0.0000000000000002 ***  |
+| Matter_TypeMatterType2  | 2.405655  | 0.731299   | 3.290   | 0.00100 **                |
+| Matter_TypeMatterType3  | 1.787499  | 0.710336   | 2.516   | 0.01186 *                 |
+| Matter_TypeMatterType4  | 2.300273  | 0.447307   | 5.142   | 0.000000271118934 ***     |
+| Matter_TypeMatterType5  | 0.946041  | 0.328195   | 2.883   | 0.00394 **                |
+| Matter_TypeMatterType6  | 3.079451  | 0.518678   | 5.937   | 0.000000002900693 ***     |
+| Matter_TypeMatterType7  | 2.311561  | 0.315189   | 7.334   | 0.000000000000224 ***     |
+| number_of_timekeepers   | 0.340718  | 0.029598   | 11.512  | < 0.0000000000000002 ***  |
 
-While the summary() shows wide standard errors relative to the baseline practice area (`MatterType1`), testing each term jointly via anova() confirms that duration, practice area, and their interaction are all statistically significant predictors of whether a write-off occurs ($n = 3,478$):
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-| Term Added Sequentially | Df | Deviance Reduction | Residual Deviance | $p$-value ($\chi^2$) |
-| :--- | :---: | :---: | :---: | :---: |
-| `NULL` | — | — | 3,422.9 | — |
-| `Duration` | 1 | 16.06 | 3,406.9 | `0.000062` (`***`) |
-| `Matter_Type` | 6 | 88.27 | 3,318.6 | `< 2.2e-16` (`***`) |
-| `Duration:Matter_Type` | 6 | 20.62 | 3,298.0 | `0.002147` (`**`) |
+(Dispersion parameter for binomial family taken to be 1)
 
-**Primary Driver:** `Matter_Type` accounts for the largest drop in deviance (**88.27** on 6 df), showing that baseline write-off risk varies substantially by practice area.
+    Null deviance: 3422.5  on 3476  degrees of freedom
+Residual deviance: 3139.6  on 3468  degrees of freedom
+AIC: 3157.6
 
-**Interaction Effect:** Retaining `Duration:Matter_Type` cuts deviance by another **20.62** ($p = 0.0021$) and improves AIC from **3,334.6** to **3,326.0**, confirming that matter duration affects write-off risk differently depending on the practice area.
+Number of Fisher Scoring iterations: 6
 
-### Stage 2 Gamma GLM Regression Summary (`Shortfall_Amount ~ Duration * Matter_Type`)
+The above summary indicates the signficance of the coefficients (as p value for all predictor variables are less than 0.05)
 
-| **Term**                   | **Estimate** | **Std. Error** | **t-value** | **p-value** | **Sig.** |
-| -------------------------- | ------------ | -------------- | ----------- | ----------- | -------- |
-| `(Intercept)`              | 7.2029       | 0.5605         | 12.851      | `< 0.0001`  | `***`    |
-| `Duration`                 | 0.0001       | 0.0008         | 0.096       | 0.9234      |          |
-| `Matter_Type: MatterType2` | -6.0499      | 2.9198         | -2.072      | 0.0387      | `*`      |
-| `Matter_Type: MatterType3` | -0.7661      | 1.8831         | -0.407      | 0.6843      |          |
-| `Matter_Type: MatterType4` | -1.1606      | 0.9797         | -1.185      | 0.2366      |          |
-| `Matter_Type: MatterType5` | -1.1270      | 0.5926         | -1.902      | 0.0576      | `.`      |
-| `Matter_Type: MatterType6` | -2.3448      | 1.7399         | -1.348      | 0.1782      |          |
-| `Matter_Type: MatterType7` | -0.1656      | 0.5712         | -0.290      | 0.7720      |          |
-| `Duration × MatterType2`   | 0.0158       | 0.0089         | 1.772       | 0.0768      | `.`      |
-| `Duration × MatterType3`   | 0.0054       | 0.0115         | 0.467       | 0.6405      |          |
-| `Duration × MatterType4`   | -0.0006      | 0.0025         | -0.233      | 0.8160      |          |
-| `Duration × MatterType5`   | 0.0000       | 0.0008         | 0.053       | 0.9577      |          |
-| `Duration × MatterType6`   | 0.0016       | 0.0017         | 0.938       | 0.3483      |          |
-| `Duration × MatterType7`   | 0.0004       | 0.0008         | 0.518       | 0.6049      |          |
+## Check whether the model is a good fit for the data:
+Residual deviance is 3139.6 on 3468 df
+1-pchisq(3139.6, df=3468)
+[1] 0.9999762
 
-*Model Fit ($n = 675$ positive shortfalls): Null deviance = 1,380.5 (674 df) | Residual deviance = 1,222.0 (661 df) | Dispersion = 2.248 | AIC = 10,739*
+The p value > 0.05 which indicates that the model is a good fit. The chi-square test associated with the residual deviance of the fitted model, provided an estimate p value of 0.9999762. Given that this value is greater than 0.05 we can't reject the null hypothesis. Therefore the model provides a good fit for the data. 
 
-### Stage 2 Analysis of Deviance (F-Test)
+## Odds Ratio
+| Term                               | Log-Odds (β^) | Odds Ratio (eβ^) | 95% CI (OR)     | p-value  |
+| ---------------------------------- | ------------- | ---------------- | --------------- | -------- |
+| (Intercept) (MatterType1 baseline) | -3.7585       | 0.0233           | 0.012 – 0.044   | < 2e-16  |
+| Duration (per 1 day)               | -0.001085     | 0.9989           | 0.9987 – 0.9991 | < 2e-16  |
+| number_of_timekeepers (+1 person)  | +0.3407       | 1.406            | 1.327 – 1.490   | < 2e-16  |
+| MatterType2 (vs. MatterType1)      | +2.4057       | 11.086           | 2.64 – 46.48    | 0.001    |
+| MatterType3 (vs. MatterType1)      | +1.7875       | 5.975            | 1.48 – 24.04    | 0.0119   |
+| MatterType4 (vs. MatterType1)      | +2.3003       | 9.977            | 4.15 – 23.97    | 2.70E-07 |
+| MatterType5 (vs. MatterType1)      | +0.9460       | 2.576            | 1.35 – 4.90     | 0.0039   |
+| MatterType6 (vs. MatterType1)      | +3.0795       | 21.747           | 7.87 – 60.10    | 2.90E-09 |
+| MatterType7 (vs. MatterType1)      | +2.3116       | 10.09            | 5.44 – 18.72    | 2.20E-13 |
 
-| **Term Added Sequentially** | **Df** | **Deviance Reduction** | **Residual Df** | **Residual Deviance** | **F-value** | **p-value (F)** | **Sig.** |
-| --------------------------- | ------ | ---------------------- | --------------- | --------------------- | ----------- | --------------- | -------- |
-| `NULL`                      | —      | —                      | 674             | 1,380.5               | —           | —               |          |
-| `Duration`                  | 1      | 10.372                 | 673             | 1,370.1               | 4.6135      | `0.03208`       | `*`      |
-| `Matter_Type`               | 6      | 138.522                | 667             | 1,231.6               | 10.2687     | `< 0.0001`      | `***`    |
-| `Duration:Matter_Type`      | 6      | 9.615                  | 661             | 1222.0                | 0.7128      | `0.63942`       |          |
+Holding duration and matter type constant, adding one additional timekeeper increases the odds of a shortfall by 40.6%. More people billing to the same matter increases coordination overhead, duplicate effort, and write-offs.
 
-*(Significance codes: `***` $p < 0.001$, `**` $p < 0.01$, `\*` $p < 0.05$)*
+Holding team size and matter type constant, each additional day lowers shortfall odds by 0.11%.
 
-Main Effects Matter Most for Severity: Once a write-off occurs ($n = 675$), both Duration ($F = 4.61, p = 0.032$) and Matter_Type ($F = 10.27, p < 0.0001$) significantly explain how large the dollar shortfall will be.
+All other practice areas carry higher shortfall odds than MatterType1, which was expected because MatterType1 was the default baseline and it also had the lowest shortfall rate out of all the matters.
+MatterType5 has 2.58× the odds of a shortfall compared to MatterType1 (controlled for its longer durations and larger teams).
 
-Interaction Contrast Between Stages: Unlike Stage 1 (where Duration:Matter_Type was statistically significant at $p = 0.0021$), the interaction term is not significant in Stage 2 ($F = 0.71, p = 0.639$). In other words, practice area and duration shift whether a write-off happens in combination, whereas once a write-off occurs, practice area and duration scale the dollar size independently.
+MatterType4 and MatterType7 both sit around 10× the odds of MatterType1.
 
-## Repository Structure
+MatterType6 has the highest baseline risk at 21.7× the odds of MatterType1 (note the wider confidence intervals on MatterType2, MatterType3, and MatterType6 due to their smaller sample sizes).
 
-```text
-├── README.md
-├── .gitignore                   # Keeps local Excel files out of GitHub
-├── matter_writeoff_model.R      # Main R script
-└── outputs/
-    ├── pairs_plot.png
-    ├── shortfall_boxplot.png
-    └── cooks_distance.png
+## Stage 2 Gamma
+## anova(stage_2_gamma, test = "F")
+
+Analysis of Deviance Table
+Model: Gamma, link: log
+Response: Shortfall_Amount
+
+Terms added sequentially (first to last)
+
+| Term                  | Df | Deviance | Resid. Df | Resid. Dev | F       | Pr(>F)                    |
+| --------------------- | -- | -------- | --------- | ---------- | ------- | ------------------------- |
+| NULL                  |    |          | 674       | 1380.5     |         |                           |
+| Duration              | 1  | 10.372   | 673       | 1370.1     | 5.0141  | 0.02547 *                 |
+| Matter_Type           | 6  | 138.522  | 667       | 1231.6     | 11.1604 | 0.000000000006915 ***     |
+| number_of_timekeepers | 1  | 61.379   | 666       | 1170.2     | 29.6712 | 0.000000072098036 ***     |
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+## Summary(stage_2_gamma)
+
+Call:
+glm(formula = Shortfall_Amount ~ Duration + Matter_Type + number_of_timekeepers, 
+    family = Gamma(link = "log"), data = df_shortfalls)
+
+## Coefficients
+| Term                   | Estimate   | Std. Error | t value | Pr(>|t|)                  |
+| ---------------------- | ---------- | ---------- | ------- | ------------------------- |
+| (Intercept)            | 6.7034634  | 0.4279679  | 15.663  | < 0.0000000000000002 ***  |
+| Duration               | 0.0001951  | 0.0001390  | 1.403   | 0.161                     |
+| Matter_TypeMatterType2 | -0.5156718 | 0.9287049  | -0.555  | 0.579                     |
+| Matter_TypeMatterType3 | 0.1635968  | 0.9296597  | 0.176   | 0.860                     |
+| Matter_TypeMatterType4 | -1.3228841 | 0.5762874  | -2.296  | 0.022 *                   |
+| Matter_TypeMatterType5 | -2.0132905 | 0.4619872  | -4.358  | 0.000015206 ***           |
+| Matter_TypeMatterType6 | -0.6020919 | 0.6617943  | -0.910  | 0.363                     |
+| Matter_TypeMatterType7 | -0.1030034 | 0.4203285  | -0.245  | 0.806                     |
+| number_of_timekeepers  | 0.2022588  | 0.0391890  | 5.161   | 0.000000324 ***           |
+
+In Stage 2 fitted on $n = 675$ positive shortfalls with a log link, team size (number_of_timekeepers) and Matter_Type strongly drive the dollar size of a shortfall, whereas Duration has no statistically significant effect once those two factors are controlled for ($t = 1.403$, $p = 0.161$).
+
+## Gamma GLM Multipliers
+| Term                                              | Log Estimate (β^) | Dollar Multiplier (eβ^) | % Change in Shortfall Size | 95% CI (Multiplier) | p-value  |
+| ------------------------------------------------- | ----------------- | ----------------------- | -------------------------- | ------------------- | -------- |
+| (Intercept) (MatterType1, 0 days, 0 timekeepers)  | 6.7035            | $815.22                 | Baseline                   | $352 – $1,886       | < 2e-16  |
+| Duration (per 1 day)                              | 0.000195          | 1.0002                  | +0.02% *(not sig.)*        | 1.000 – 1.000       | 0.161    |
+| number_of_timekeepers (+1 person)                 | 0.2023            | 1.2242                  | **+22.4%**                 | 1.134 – 1.322       | 3.24e-07 |
+| MatterType2 (vs. MatterType1)                     | -0.5157           | 0.5971                  | -40.3%                     | 0.097 – 3.686       | 0.579    |
+| MatterType3 (vs. MatterType1)                     | 0.1636            | 1.1777                  | +17.8%                     | 0.190 – 7.284       | 0.860    |
+| MatterType4 (vs. MatterType1)                     | -1.3229           | 0.2664                  | **-73.4%**                 | 0.086 – 0.824       | 0.022    |
+| MatterType5 (vs. MatterType1)                     | -2.0133           | 0.1335                  | **-86.6%**                 | 0.054 – 0.330       | 1.52e-05 |
+| MatterType6 (vs. MatterType1)                     | -0.6021           | 0.5477                  | -45.2%                     | 0.150 – 2.004       | 0.363    |
+| MatterType7 (vs. MatterType1)                     | -0.1030           | 0.9021                  | -9.8%                      | 0.396 – 2.056       | 0.806    |
+
+Similar to the logistic model, the order of fit was considered:
+
+## Single Term Deletions (drop1)
+| Term                  | Df | Deviance | AIC   | F value | Pr(>F)                     |
+| --------------------- | -- | -------- | ----- | ------- | -------------------------- |
+| <none>                |    | 1170.2   | 10692 |         |                            |
+| Duration              | 1  | 1174.3   | 10692 | 2.3035  | 0.1296                     |
+| Matter_Type           | 6  | 1367.4   | 10776 | 18.7021 | < 0.00000000000000022 ***  |
+| number_of_timekeepers | 1  | 1231.6   | 10720 | 34.9317 | 0.000000005452 ***         |
+
+Matter_Type and number_of_timekeepers are the sole statistically significant drivers of shortfall dollar size, while Duration does not improve fit once those two predictors are accounted for (F = 2.3035$, p = 0.1296, and AIC stays the same at 10692).
+
+## stage 1 binomial
+Matter_Type, number_of_timekeepers and Duration are statistically signficant. Larger teams increase shortfall odds, while longer duration reduces shortfall odds.
+
+## stage 2 gamma
+Only matter type and number_of_timekeepers drive the dollar amount once a shortfall occurs. Duration is no longer statistcally signficant. 
