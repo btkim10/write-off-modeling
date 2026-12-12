@@ -49,9 +49,9 @@ Considerations: For MatterType3, there was a strong correlation between the two 
 To check if duration and number_of_timekeepers interact with each other (rather than just correlating), you would need to see whether the relationship between Duration and Shortfall_Amount changes across different levels of number_of_timekeepers.
 
 ---
-### Practice Area Shortfall Summary (Anonymized)
+## Practice Area Shortfall Summary (Anonymized)
 
-## Analysis of Deviance Table
+### Analysis of Deviance Table
 
 Model: binomial, link: logit
 Response: Shortfall
@@ -71,7 +71,7 @@ All of the predictor variables are highly statistically signficant to the respon
 
 The order of fit was also considered in the next ANOVA table where the duration is dropped:
 
-## Anova where Duration is dropped from the model:
+### Anova where Duration is dropped from the model:
 Model:
 Shortfall ~ Duration + Matter_Type + number_of_timekeepers
 
@@ -89,7 +89,7 @@ Duration and number_of_timekeepers was positively correlated which means the var
 
 When controlling for the other predictors that mask Duration's effect (Matter_Type and number_of_timekeepers), the deviance uniquely explained by Duration is 106.98 (calculated by subtracting the full model's residual deviance from the reduced model's residual deviance with Duration removed: 3246.57 - 3139.59).
 
-## summary(stage_1_logistic)
+### summary(stage_1_logistic)
 
 Call:
 glm(formula = Shortfall ~ Duration + Matter_Type + number_of_timekeepers, family = binomial(link = "logit"), data = df_full)
@@ -120,14 +120,14 @@ Number of Fisher Scoring iterations: 6
 
 The above summary indicates the signficance of the coefficients (as p value for all predictor variables are less than 0.05)
 
-## Check whether the model is a good fit for the data:
+### Check whether the model is a good fit for the data:
 Residual deviance is 3139.6 on 3468 df
 1-pchisq(3139.6, df=3468)
 [1] 0.9999762
 
 The p value > 0.05 which indicates that the model is a good fit. The chi-square test associated with the residual deviance of the fitted model, provided an estimate p value of 0.9999762. Given that this value is greater than 0.05 we can't reject the null hypothesis. Therefore the model provides a good fit for the data. 
 
-## Odds Ratio
+### Odds Ratio
 | Term                               | Log-Odds (β^) | Odds Ratio (eβ^) | 95% CI (OR)     | p-value  |
 | ---------------------------------- | ------------- | ---------------- | --------------- | -------- |
 | (Intercept) (MatterType1 baseline) | -3.7585       | 0.0233           | 0.012 – 0.044   | < 2e-16  |
@@ -153,7 +153,7 @@ MatterType4 and MatterType7 both sit around 10× the odds of MatterType1.
 MatterType6 has the highest baseline risk at 21.7× the odds of MatterType1 (note the wider confidence intervals on MatterType2, MatterType3, and MatterType6 due to their smaller sample sizes).
 
 ## Stage 2 Gamma
-## anova(stage_2_gamma, test = "F")
+### anova(stage_2_gamma, test = "F")
 
 Analysis of Deviance Table
 Model: Gamma, link: log
@@ -170,13 +170,13 @@ Terms added sequentially (first to last)
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
-## Summary(stage_2_gamma)
+### Summary(stage_2_gamma)
 
 Call:
 glm(formula = Shortfall_Amount ~ Duration + Matter_Type + number_of_timekeepers, 
     family = Gamma(link = "log"), data = df_shortfalls)
 
-## Coefficients
+### Coefficients
 | Term                   | Estimate   | Std. Error | t value | Pr(>|t|)                  |
 | ---------------------- | ---------- | ---------- | ------- | ------------------------- |
 | (Intercept)            | 6.7034634  | 0.4279679  | 15.663  | < 0.0000000000000002 ***  |
@@ -191,7 +191,7 @@ glm(formula = Shortfall_Amount ~ Duration + Matter_Type + number_of_timekeepers,
 
 In Stage 2 fitted on $n = 675$ positive shortfalls with a log link, team size (number_of_timekeepers) and Matter_Type strongly drive the dollar size of a shortfall, whereas Duration has no statistically significant effect once those two factors are controlled for ($t = 1.403$, $p = 0.161$).
 
-## Gamma GLM Multipliers
+### Gamma GLM Multipliers
 | Term                                              | Log Estimate (β^) | Dollar Multiplier (eβ^) | % Change in Shortfall Size | 95% CI (Multiplier) | p-value  |
 | ------------------------------------------------- | ----------------- | ----------------------- | -------------------------- | ------------------- | -------- |
 | (Intercept) (MatterType1, 0 days, 0 timekeepers)  | 6.7035            | $815.22                 | Baseline                   | $352 – $1,886       | < 2e-16  |
@@ -206,7 +206,7 @@ In Stage 2 fitted on $n = 675$ positive shortfalls with a log link, team size (n
 
 Similar to the logistic model, the order of fit was considered:
 
-## Single Term Deletions (drop1)
+### Single Term Deletions (drop1)
 | Term                  | Df | Deviance | AIC   | F value | Pr(>F)                     |
 | --------------------- | -- | -------- | ----- | ------- | -------------------------- |
 | <none>                |    | 1170.2   | 10692 |         |                            |
@@ -216,8 +216,8 @@ Similar to the logistic model, the order of fit was considered:
 
 Matter_Type and number_of_timekeepers are the sole statistically significant drivers of shortfall dollar size, while Duration does not improve fit once those two predictors are accounted for (F = 2.3035$, p = 0.1296, and AIC stays the same at 10692).
 
-## stage 1 binomial
+### stage 1 binomial
 Matter_Type, number_of_timekeepers and Duration are statistically signficant. Larger teams increase shortfall odds, while longer duration reduces shortfall odds.
 
-## stage 2 gamma
+### stage 2 gamma
 Only matter type and number_of_timekeepers drive the dollar amount once a shortfall occurs. Duration is no longer statistcally signficant. 
