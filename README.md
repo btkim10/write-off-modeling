@@ -75,12 +75,12 @@ The order of fit was also considered in the next ANOVA table where the duration 
 Model:
 Shortfall ~ Duration + Matter_Type + number_of_timekeepers
 
-| **Term**                | **Df** | **Deviance** | **AIC** | **LRT** | **Pr(>Chi)**    |
-| ----------------------- | ------ | ------------ | ------- | ------- | --------------- |
-| <none>                  |        | 3139.6       | 3157.6  |         |                 |
-| Duration                | 1      | 3246.6       | 3262.6  | 106.98  | `< 2.2e-16` *** |
-| Matter_Type             | 6      | 3294.1       | 3300.1  | 154.52  | `< 2.2e-16` *** |
-| number_of_timekeepers   | 1      | 3272.1       | 3288.1  | 132.52  | `< 2.2e-16` *** |
+| **Term**                | **Df** | **Deviance** | **AIC** | **LRT** | **Pr(>Chi)**  |
+| ----------------------- | ------ | ------------ | ------- | ------- | --------------|
+| <none>                  |        | 3139.6       | 3157.6  |         |               |
+| Duration                | 1      | 3246.6       | 3262.6  | 106.98  | < 2.2e-16 *** |
+| Matter_Type             | 6      | 3294.1       | 3300.1  | 154.52  | < 2.2e-16 *** |
+| number_of_timekeepers   | 1      | 3272.1       | 3288.1  | 132.52  | < 2.2e-16 *** |
 
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
