@@ -82,9 +82,6 @@ Shortfall ~ Duration + Matter_Type + number_of_timekeepers
 | Matter_Type             | 6      | 3294.1       | 3300.1  | 154.52  | < 2.2e-16 *** |
 | number_of_timekeepers   | 1      | 3272.1       | 3288.1  | 132.52  | < 2.2e-16 *** |
 
----
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
-
 Duration and number_of_timekeepers was positively correlated which means the variation due to duration alone (59.784) would have been masked by the number_of_timekeepers due to the signficant positive correlation. Which is expected as longer matters is likely to have more people involved in the matter (i.e. higher number of timekeepers). If we remove matter_type and number_of_timekeepers the deviance of Duration is 3246.6 (see the below table). 
 
 When controlling for the other predictors that mask Duration's effect (Matter_Type and number_of_timekeepers), the deviance uniquely explained by Duration is 106.98 (calculated by subtracting the full model's residual deviance from the reduced model's residual deviance with Duration removed: 3246.57 - 3139.59).
@@ -94,25 +91,21 @@ When controlling for the other predictors that mask Duration's effect (Matter_Ty
 Call:
 glm(formula = Shortfall ~ Duration + Matter_Type + number_of_timekeepers, family = binomial(link = "logit"), data = df_full)
 
-Coefficients
-| Term                    | Estimate  | Std. Error | z value | Pr(>|z|)                  |
-| ----------------------- | --------- | ---------- | ------- | ------------------------- |
-| (Intercept)             | -3.758472 | 0.328419   | -11.444 | < 0.0000000000000002 ***  |
-| Duration                | -0.001085 | 0.000115   | -9.437  | < 0.0000000000000002 ***  |
-| Matter_TypeMatterType2  | 2.405655  | 0.731299   | 3.290   | 0.00100 **                |
-| Matter_TypeMatterType3  | 1.787499  | 0.710336   | 2.516   | 0.01186 *                 |
-| Matter_TypeMatterType4  | 2.300273  | 0.447307   | 5.142   | 0.000000271118934 ***     |
-| Matter_TypeMatterType5  | 0.946041  | 0.328195   | 2.883   | 0.00394 **                |
-| Matter_TypeMatterType6  | 3.079451  | 0.518678   | 5.937   | 0.000000002900693 ***     |
-| Matter_TypeMatterType7  | 2.311561  | 0.315189   | 7.334   | 0.000000000000224 ***     |
-| number_of_timekeepers   | 0.340718  | 0.029598   | 11.512  | < 0.0000000000000002 ***  |
-
----
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+| **Term**               | **Estimate** | **Std. Error** | **z value** | **Pr(>\|z\|)**|
+| -----------------------| ------------ | -------------- | ----------- | --------------|
+| (Intercept)            | -3.758472    | 0.328419       | -11.444     | < 2.0e-16 *** |
+| Duration               | -0.001085    | 0.000115       | -9.437      | < 2.0e-16 *** |
+| Matter_TypeMatterType2 | 2.405655     | 0.731299       | 3.290       | 0.00100       |
+| Matter_TypeMatterType3 | 1.787499     | 0.710336       | 2.516       | 0.01186 *     |
+| Matter_TypeMatterType4 | 2.300273     | 0.447307       | 5.142       | 2.71e-07 ***  |
+| Matter_TypeMatterType5 | 0.946041     | 0.328195       | 2.883       | 0.00394       |
+| Matter_TypeMatterType6 | 3.079451     | 0.518678       | 5.937       | 2.90e-09 ***  |
+| Matter_TypeMatterType7 | 2.311561     | 0.315189       | 7.334       | 2.24e-13 ***  |
+| number_of_timekeepers  | 0.340718     | 0.029598       | 11.512      | < 2.0e-16 *** |
 
 (Dispersion parameter for binomial family taken to be 1)
 
-    Null deviance: 3422.5  on 3476  degrees of freedom
+Null deviance: 3422.5  on 3476  degrees of freedom
 Residual deviance: 3139.6  on 3468  degrees of freedom
 AIC: 3157.6
 
@@ -177,17 +170,17 @@ glm(formula = Shortfall_Amount ~ Duration + Matter_Type + number_of_timekeepers,
     family = Gamma(link = "log"), data = df_shortfalls)
 
 ### Coefficients
-| Term                   | Estimate   | Std. Error | t value | Pr(>|t|)                  |
-| ---------------------- | ---------- | ---------- | ------- | ------------------------- |
-| (Intercept)            | 6.7034634  | 0.4279679  | 15.663  | < 0.0000000000000002 ***  |
-| Duration               | 0.0001951  | 0.0001390  | 1.403   | 0.161                     |
-| Matter_TypeMatterType2 | -0.5156718 | 0.9287049  | -0.555  | 0.579                     |
-| Matter_TypeMatterType3 | 0.1635968  | 0.9296597  | 0.176   | 0.860                     |
-| Matter_TypeMatterType4 | -1.3228841 | 0.5762874  | -2.296  | 0.022 *                   |
-| Matter_TypeMatterType5 | -2.0132905 | 0.4619872  | -4.358  | 0.000015206 ***           |
-| Matter_TypeMatterType6 | -0.6020919 | 0.6617943  | -0.910  | 0.363                     |
-| Matter_TypeMatterType7 | -0.1030034 | 0.4203285  | -0.245  | 0.806                     |
-| number_of_timekeepers  | 0.2022588  | 0.0391890  | 5.161   | 0.000000324 ***           |
+| **Term**               | **Estimate** | **Std. Error** | **t value** | **Pr(>\|t\|)**|
+| -----------------------| ------------ | -------------- | ----------- | --------------|
+| (Intercept)            | 6.7034634    | 0.4279679      | 15.663      | < 2.0e-16 *** |
+| Duration               | 0.0001951    | 0.0001390      | 1.403       | 0.161         |
+| Matter_TypeMatterType2 | -0.5156718   | 0.9287049      | -0.555      | 0.579         |
+| Matter_TypeMatterType3 | 0.1635968    | 0.9296597      | 0.176       | 0.860         |
+| Matter_TypeMatterType4 | -1.3228841   | 0.5762874      | -2.296      | 0.022 *       |
+| Matter_TypeMatterType5 | -2.0132905   | 0.4619872      | -4.358      | 1.52e-05 ***  |
+| Matter_TypeMatterType6 | -0.6020919   | 0.6617943      | -0.910      | 0.363         |
+| Matter_TypeMatterType7 | -0.1030034   | 0.4203285      | -0.245      | 0.806         |
+| number_of_timekeepers  | 0.2022588    | 0.0391890      | 5.161       | 3.24e-07 ***  |
 
 In Stage 2 fitted on $n = 675$ positive shortfalls with a log link, team size (number_of_timekeepers) and Matter_Type strongly drive the dollar size of a shortfall, whereas Duration has no statistically significant effect once those two factors are controlled for ($t = 1.403$, $p = 0.161$).
 
