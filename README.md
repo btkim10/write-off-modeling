@@ -146,11 +146,10 @@ MatterType6 has the highest baseline risk at 21.7× the odds of MatterType1 (not
 ## Stage 2 Gamma
 
 **Summary(stage_2_gamma)**
-
+Coefficients
 <sub>Call:</sub>
 <sub>glm(formula = Shortfall_Amount ~ Duration + Matter_Type + number_of_timekeepers, family = Gamma(link = "log"), data = df_shortfalls)</sub>
 
-Coefficients
 | **Term**               | **Estimate** | **Std. Error** | **t value** | **Pr(>\|t\|)**|
 | -----------------------| ------------ | -------------- | ----------- | --------------|
 | (Intercept)            | 6.7034634    | 0.4279679      | 15.663      | < 2.0e-16 *** |
