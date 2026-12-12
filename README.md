@@ -56,9 +56,8 @@ To check if duration and number_of_timekeepers interact with each other (rather 
 ## Matter Type Shortfalls
 
 **summary(stage_1_logistic)**
-
-Call:
-glm(formula = Shortfall ~ Duration + Matter_Type + number_of_timekeepers, family = binomial(link = "logit"), data = df_full)
+<sub>Call:</sub>
+<sub>glm(formula = Shortfall ~ Duration + Matter_Type + number_of_timekeepers, family = binomial(link = "logit"), data = df_full)</sub>
 
 | **Term**               | **Estimate** | **Std. Error** | **z value** | **Pr(>\|z\|)**|
 | -----------------------| ------------ | -------------- | ----------- | --------------|
@@ -71,19 +70,19 @@ glm(formula = Shortfall ~ Duration + Matter_Type + number_of_timekeepers, family
 | Matter_TypeMatterType6 | 3.079451     | 0.518678       | 5.937       | 2.90e-09 ***  |
 | Matter_TypeMatterType7 | 2.311561     | 0.315189       | 7.334       | 2.24e-13 ***  |
 | number_of_timekeepers  | 0.340718     | 0.029598       | 11.512      | < 2.0e-16 *** |
-<sub>(Dispersion parameter for binomial family taken to be 1)
-Null deviance: 3422.5  on 3476  degrees of freedom
-Residual deviance: 3139.6  on 3468  degrees of freedom
-AIC: 3157.6
-Number of Fisher Scoring iterations: 6</sub>
+<sub>(Dispersion parameter for binomial family taken to be 1)</sub>
+<sub>Null deviance: 3422.5  on 3476  degrees of freedom</sub>
+<sub>Residual deviance: 3139.6  on 3468  degrees of freedom</sub>
+<sub>AIC: 3157.6</sub>
+<sub>Number of Fisher Scoring iterations: 6</sub>
 
 The above summary indicates the signficance of the coefficients (as p value for all predictor variables are less than 0.05)
 
 **Analysis of Deviance Table**
 
-Model: binomial, link: logit
-Response: Shortfall
-Terms added sequentially (first to last)
+<sub>Model: binomial, link: logit</sub>
+<sub>Response: Shortfall</sub>
+<sub>Terms added sequentially (first to last)</sub>
 
 | Term                  | Df | Deviance | Resid. Df | Resid. Dev | Pr(>Chi)                   |
 | --------------------- | -- | -------- | --------- | ---------- | -------------------------- |
@@ -98,8 +97,8 @@ The order of fit was also considered in the next ANOVA table where the duration 
 
 **Anova where Duration is dropped from the model:**
 
-Model:
-Shortfall ~ Duration + Matter_Type + number_of_timekeepers
+<sub>Model:</sub>
+<sub>Shortfall ~ Duration + Matter_Type + number_of_timekeepers</sub>
 
 | **Term**                | **Df** | **Deviance** | **AIC** | **LRT** | **Pr(>Chi)**  |
 | ----------------------- | ------ | ------------ | ------- | ------- | --------------|
@@ -148,8 +147,8 @@ MatterType6 has the highest baseline risk at 21.7× the odds of MatterType1 (not
 
 **Summary(stage_2_gamma)**
 
-Call:
-glm(formula = Shortfall_Amount ~ Duration + Matter_Type + number_of_timekeepers, family = Gamma(link = "log"), data = df_shortfalls)
+<sub>Call:</sub>
+<sub>glm(formula = Shortfall_Amount ~ Duration + Matter_Type + number_of_timekeepers, family = Gamma(link = "log"), data = df_shortfalls)</sub>
 
 Coefficients
 | **Term**               | **Estimate** | **Std. Error** | **t value** | **Pr(>\|t\|)**|
@@ -168,11 +167,11 @@ In Stage 2 fitted on n = 675 positive shortfalls with a log link, team size (num
 
 **anova(stage_2_gamma, test = "F")**
 
-Analysis of Deviance Table
-Model: Gamma, link: log
-Response: Shortfall_Amount
+<sub>Analysis of Deviance Table</sub>
+<sub>Model: Gamma, link: log</sub>
+<sub>Response: Shortfall_Amount</sub>
 
-Terms added sequentially (first to last)
+<sub>Terms added sequentially (first to last)</sub>
 
 | Term                  | Df | Deviance | Resid. Df | Resid. Dev | F       | Pr(>F)                    |
 | --------------------- | -- | -------- | --------- | ---------- | ------- | ------------------------- |
