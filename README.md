@@ -168,10 +168,9 @@ In Stage 2 fitted on n = 675 positive shortfalls with a log link, team size (num
 
 **anova(stage_2_gamma, test = "F")**
 
+<sub>Model: Gamma, link: log, Response: Shortfall_Amount, Terms added sequentially (first to last) </sub>
+
 Analysis of Deviance Table
-Model: Gamma, link: log
-Response: Shortfall_Amount
-Terms added sequentially (first to last)
 
 | Term                  | Df | Deviance | Resid. Df | Resid. Dev | F       | Pr(>F)                    |
 | --------------------- | -- | -------- | --------- | ---------- | ------- | ------------------------- |
