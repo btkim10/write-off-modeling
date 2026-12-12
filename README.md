@@ -223,4 +223,3 @@ Matter_Type, number_of_timekeepers and Duration are statistically signficant. La
 Only matter type and number_of_timekeepers drive the dollar amount once a shortfall occurs. Duration is no longer statistcally signficant. 
 =======
 Interaction Contrast Between Stages: Unlike Stage 1 (where Duration:Matter_Type was statistically significant at $p = 0.0021$), the interaction term is not significant in Stage 2 ($F = 0.71, p = 0.639$). In other words, practice area and duration shift whether a write-off happens in combination, whereas once a write-off occurs, practice area and duration scale the dollar size independently.
->>>>>>> 3e5f1fea99593db42fadee089a9ff271fcd85e0a
