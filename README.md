@@ -56,6 +56,7 @@ To check if duration and number_of_timekeepers interact with each other (rather 
 ## Matter Type Shortfalls
 
 **summary(stage_1_logistic)**
+
 <sub>Call:</sub>
 <sub>glm(formula = Shortfall ~ Duration + Matter_Type + number_of_timekeepers, family = binomial(link = "logit"), data = df_full)</sub>
 
@@ -146,8 +147,9 @@ MatterType6 has the highest baseline risk at 21.7× the odds of MatterType1 (not
 ## Stage 2 Gamma
 
 **Summary(stage_2_gamma)**
+
 Coefficients
-<sub>Call:</sub>
+Call:
 <sub>glm(formula = Shortfall_Amount ~ Duration + Matter_Type + number_of_timekeepers, family = Gamma(link = "log"), data = df_shortfalls)</sub>
 
 | **Term**               | **Estimate** | **Std. Error** | **t value** | **Pr(>\|t\|)**|
@@ -166,11 +168,10 @@ In Stage 2 fitted on n = 675 positive shortfalls with a log link, team size (num
 
 **anova(stage_2_gamma, test = "F")**
 
-<sub>Analysis of Deviance Table</sub>
-<sub>Model: Gamma, link: log</sub>
-<sub>Response: Shortfall_Amount</sub>
-
-<sub>Terms added sequentially (first to last)</sub>
+Analysis of Deviance Table
+Model: Gamma, link: log
+Response: Shortfall_Amount
+Terms added sequentially (first to last)
 
 | Term                  | Df | Deviance | Resid. Df | Resid. Dev | F       | Pr(>F)                    |
 | --------------------- | -- | -------- | --------- | ---------- | ------- | ------------------------- |
