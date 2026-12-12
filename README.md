@@ -147,6 +147,7 @@ Holding team size and matter type constant, each additional day lowers shortfall
 All other practice areas carry higher shortfall odds than MatterType1, which was expected because MatterType1 was the default baseline and it also had the lowest shortfall rate out of all the matters.
 MatterType5 has 2.58× the odds of a shortfall compared to MatterType1 (controlled for its longer durations and larger teams).
 
+<<<<<<< HEAD
 MatterType4 and MatterType7 both sit around 10× the odds of MatterType1.
 
 MatterType6 has the highest baseline risk at 21.7× the odds of MatterType1 (note the wider confidence intervals on MatterType2, MatterType3, and MatterType6 due to their smaller sample sizes).
@@ -220,3 +221,6 @@ Matter_Type, number_of_timekeepers and Duration are statistically signficant. La
 
 ## stage 2 gamma
 Only matter type and number_of_timekeepers drive the dollar amount once a shortfall occurs. Duration is no longer statistcally signficant. 
+=======
+Interaction Contrast Between Stages: Unlike Stage 1 (where Duration:Matter_Type was statistically significant at $p = 0.0021$), the interaction term is not significant in Stage 2 ($F = 0.71, p = 0.639$). In other words, practice area and duration shift whether a write-off happens in combination, whereas once a write-off occurs, practice area and duration scale the dollar size independently.
+>>>>>>> 3e5f1fea99593db42fadee089a9ff271fcd85e0a
