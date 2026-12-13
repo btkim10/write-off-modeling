@@ -1,16 +1,29 @@
 # Matter Billing Realization & Write-Off Modeling
-- Evaluated the shortfall between billed time and the actual cash collected across different Matter Types. The binary response variable was indicated whether a shortfall occured (yes = 1 and no = 0). The predictors were the number of timekeepers, the duration of the matter (days) and the matter type. 
+- Evaluated the shortfall between billed time and the actual cash collected across different Matter Types. 
 
-- A shortfall occurs when the cash received is less than time-billed. Matters where cash received equals or exceeds time-billed, are grouped together as no shortfall. 
+- The binary response variable indicates whether a shortfall occured (yes = 1 and no = 0).
 
-- Combined a logistic regression for write-off probability with a Gamma GLM for shortfall size  with ANOVA significance tests, and Cook's distance outlier checks.
+- The predictors are the number of timekeepers, the duration of the matter (days) and the matter type. 
+
+- A shortfall occurs when the cash received is less than time-billed. 
+
+- Matters where cash received equals or exceeds time-billed, are grouped together as no shortfall. 
 
 ## Issues and Solutions: 
-Standard linear regression does not work well for this data set because:
-- Many matters have zero write-offs (or even a billing surplus where Shortfall_Amount < 0).
-- Positive write-offs are heavily skewed, with a small number of matters incurring very large shortfalls (for e.g. ongoing matters that have an uncertain end date)
 
-Therefore a **two-stage hurdle approach** was used to divide the problem into two stages: 
+Standard linear regression does not work well for this data set because:
+
+- Many matters have zero write-offs (or even a billing surplus where Shortfall_Amount < 0).
+
+- Positive write-offs are heavily skewed, with a small number of matters incurring very large shortfalls (for e.g. ongoing matters that have an uncertain end date).
+
+- The data does not satisfy the assumptions required for linear regression models (cursory exploratory analysis indicates the residuals are not evenly distributed on 0 and there's extreme inconstant variance - the data is not suitable for a linear regression model). 
+
+![residual panel](outputs/residual_panel.png)
+
+- Combined a logistic regression for write-off probability with a Gamma GLM for shortfall size with ANOVA significance tests, and Cook's distance outlier checks.
+
+A **two-stage hurdle approach** was used to divide the problem into two stages: 
 
 **Stage 1: Will a write-off happen? (Logistic Regression)**
 
@@ -21,39 +34,18 @@ Used all closed matters (synthetic_data_full.csv) to predict the probability (pr
 Used only matters with positive shortfalls (synthetic_data_positive.csv) to estimate the dollar amount (Possible_Shortfall) using a Gamma distribution with a log link, which handles right-skewed positive dollar values.
 
 **Combined Expected Shortfall**
-
-Multiplied the probability from Stage 1 by the predicted dollar amount from Stage 2 (expected_value = prob_shortfall * Possible_Shortfall), then checks overall accuracy using **MAE** and **RMSE**.
+Multiplies the shortfall probability from Stage 1 by the predicted dollar amount from Stage 2 ($\hat{E}[Y] = \hat{p} \times \hat{\mu}$) to estimate expected write-off exposure per matter.
 
 **Variable Significance:** 
+Used anova() with Chi-Square (Stage 1) and F-tests (Stage 2) to check whether Duration, Matter_Type significantly improve the models.
 
-Used anova() with Chi-Square (Stage 1) and F-tests (Stage 2) to check whether Duration, Matter_Type, and their interaction significantly improve the models.
-
-**Outlier Detection:** Plots **Cook's Distance** (which = 4) on the Gamma model to flag high-leverage outliers (such as fixed-fee matters with unusually long durations) for review.
-
-![Shortfall Boxplot](outputs/shortfall_boxplot.png)
-![Cook's Distance](outputs/cooks_distance.png)
-
----
 ## Diagnostics & Exploratory Charts
-**Distribution & Correlations:** 
-![GGPairs Plot](outputs/pairs_plot1.png)
-Duration and shortfall
-For MatterType1, the duration of the matter (in days) had a weak correlation with the shortfall amount. MatterType7 was slightly less weaker than MatterType1. However, for MatterType3, the correlation was very strong (0.959). For MatterType7 the correlation between duration and shortfall amount was 'very' significant (***).
 
-Number of timekeepers and shortfall
-For MatterType1, the number of timekeepers had a weak negative correlation with the shortfall amount (-0.171). MatterType7 had a weak positive correlation (0.267), slightly stronger in magnitude than MatterType1. However, for MatterType3, the correlation was strong (0.846). For MatterType7, the correlation between the number of timekeepers and shortfall amount was 'very' significant (***).
+![Boxplot: Shortfalls by Matter_Type](outputs/shortfall_boxplot.png)
 
-![GGPairs Plot](outputs/pairs_plot2.png)
-Duration and Shortfall_Amount
-For MatterType4 and MatterType5, the duration of the matter (in days) had weak correlations with the shortfall amount (-0.113 and 0.053, respectively). MatterType6 showed a moderate positive correlation (0.421). However, for MatterType2, the correlation was near-perfect and statistically significant (0.999*).
+Shortfall amounts vary widely justifying the use of the log-link Gamma GLM. MatterType4 and MatterType5 exhibit noticeably lower median shortfalls than the others. 
 
-number_of_timekeepers and Shortfall_Amount
-For MatterType6, the number of timekeepers had a weak negative correlation with the shortfall amount (-0.099). MatterType5 had a weak positive correlation (0.189*) that was statistically significant, while MatterType4 showed a moderate positive correlation (0.359). For MatterType2, no correlation could be computed (NA) due to zero variance in the number of timekeepers. 
-
-Considerations: For MatterType3, there was a strong correlation between the two predictor variables which means the existence of multicollinearity. 
-To check if duration and number_of_timekeepers interact with each other (rather than just correlating), you would need to see whether the relationship between Duration and Shortfall_Amount changes across different levels of number_of_timekeepers.
-
-## Matter Type Shortfalls
+## Statistical Modeling & Findings
 
 **summary(stage_1_logistic)**
 
@@ -77,9 +69,9 @@ To check if duration and number_of_timekeepers interact with each other (rather 
 <sub>AIC: 3157.6</sub>
 <sub>Number of Fisher Scoring iterations: 6</sub>
 
-The above summary indicates the signficance of the coefficients (as p value for all predictor variables are less than 0.05)
+The above summary indicates the statistical signficance of the coefficients (the p value for all predictor variables are less than 0.05)
 
-**Analysis of Deviance Table**
+**anova(stage_1_logistic, test = "Chisq") (Sequential/Type I)**
 
 <sub>Model: binomial, link: logit</sub>
 <sub>Response: Shortfall</sub>
@@ -92,33 +84,29 @@ The above summary indicates the signficance of the coefficients (as p value for 
 | Matter_Type           | 6  | 90.588   | 3469      | 3272.1     | < 0.00000000000000022 ***  |
 | number_of_timekeepers | 1  | 132.520  | 3468      | 3139.6     | < 0.00000000000000022 ***  |
 
-All of the predictor variables are highly statistically signficant to the response variable as the p values are close to 0. In other words, adding the predictor terms explain signficantly more deviance. 
+All of the predictor variables are highly statistically significant to the response variable (p values close to 0), meaning each predictor explains a significant amount of deviance in Shortfall.
 
-The order of fit was also considered in the next ANOVA table where the duration is dropped:
+The order of fit was also considered in the next table where each of the predictors are removed from the full model, while keeping all other predictors to see the marginal contribution of the predictor. 
 
-**Anova where Duration is dropped from the model:**
+**drop1(stage_1_logistic, test = "Chisq")**
 
 <sub>Model:</sub>
-<sub>Shortfall ~ Duration + Matter_Type + number_of_timekeepers</sub>
+<sub>Shortfall ~ Duration + Matter_Type + number_of_timekeepers (Single term deletions)</sub>
 
-| **Term**                | **Df** | **Deviance** | **AIC** | **LRT** | **Pr(>Chi)**  |
+| **Term**                | **Df** | **Residual Deviance** | **AIC** | **LRT** | **Pr(>Chi)**  |
 | ----------------------- | ------ | ------------ | ------- | ------- | --------------|
 | <none>                  |        | 3139.6       | 3157.6  |         |               |
 | Duration                | 1      | 3246.6       | 3262.6  | 106.98  | < 2.2e-16 *** |
 | Matter_Type             | 6      | 3294.1       | 3300.1  | 154.52  | < 2.2e-16 *** |
 | number_of_timekeepers   | 1      | 3272.1       | 3288.1  | 132.52  | < 2.2e-16 *** |
 
-Duration and number_of_timekeepers was positively correlated which means the variation due to duration alone (59.784) would have been masked by the number_of_timekeepers due to the signficant positive correlation. Which is expected as longer matters is likely to have more people involved in the matter (i.e. higher number of timekeepers). If we remove matter_type and number_of_timekeepers the deviance of Duration is 3246.6 (see the below table). 
+- Removing Duration increases residual deviance from 3139.6 to 3246.6
+- Removing Matter_Type increases residual deviance from 3139.6 to 3294.1
+- Removing number_of_timekeepers increases residual deviance from 3139.6 to 3272.1
 
-When controlling for the other predictors that mask Duration's effect (Matter_Type and number_of_timekeepers), the deviance uniquely explained by Duration is 106.98 (calculated by subtracting the full model's residual deviance from the reduced model's residual deviance with Duration removed: 3246.57 - 3139.59).
+Which means all the predictors are highly significant regardless of fit order. 
 
-**Check model is a good fit for the data**
-
-Residual deviance is 3139.6 on 3468 df
-1-pchisq(3139.6, df=3468)
-[1] 0.9999762
-
-The p value > 0.05 which indicates that the model is a good fit. The chi-square test associated with the residual deviance of the fitted model, provided an estimate p value of 0.9999762. Given that this value is greater than 0.05 we can't reject the null hypothesis. Therefore the model provides a good fit for the data. 
+(1 - (3139.6 / 3422.5) = 0.0827 or 8.3% deviance explained)
 
 ### Odds Ratio
 | Term                               | Log-Odds (β^) | Odds Ratio (eβ^) | 95% CI (OR)     | p-value  |
@@ -180,7 +168,8 @@ Analysis of Deviance Table
 | number_of_timekeepers | 1  | 61.379   | 666       | 1170.2     | 29.6712 | 0.000000072098036 ***     |
 
 **Gamma GLM Multipliers**
-| Term                                              | Log Estimate (β^) | Dollar Multiplier (eβ^) | % Change in Shortfall Size | 95% CI (Multiplier) | p-value  |
+
+| Term                                              | Log Estimate ($\hat{\beta}$) | Dollar Multiplier ($e^{\hat{\beta}}$) | % Change in Shortfall Size | 95% CI (Multiplier) | p-value  |
 | ------------------------------------------------- | ----------------- | ----------------------- | -------------------------- | ------------------- | -------- |
 | (Intercept) (MatterType1, 0 days, 0 timekeepers)  | 6.7035            | $815.22                 | Baseline                   | $352 – $1,886       | < 2e-16  |
 | Duration (per 1 day)                              | 0.000195          | 1.0002                  | +0.02% *(not sig.)*        | 1.000 – 1.000       | 0.161    |
@@ -203,10 +192,18 @@ Similar to the logistic model, the order of fit was considered:
 | Matter_Type           | 6  | 1367.4   | 10776 | 18.7021 | < 0.00000000000000022 ***  |
 | number_of_timekeepers | 1  | 1231.6   | 10720 | 34.9317 | 0.000000005452 ***         |
 
-Matter_Type and number_of_timekeepers are the sole statistically significant drivers of shortfall dollar size, while Duration does not improve fit once those two predictors are accounted for (F = 2.3035$, p = 0.1296, and AIC stays the same at 10692).
+Matter_Type and number_of_timekeepers are the sole statistically significant drivers of shortfall dollar size, while Duration does not improve fit once those two predictors are accounted for (F = 2.3035, p = 0.1296, and AIC stays the same at 10692).
 
-### stage 1 binomial
-Matter_Type, number_of_timekeepers and Duration are statistically signficant. Larger teams increase shortfall odds, while longer duration reduces shortfall odds.
+## Key Takeaways: 
+### Stage 1 binomial
+Matter_Type, number_of_timekeepers and Duration are statistically significant. Larger teams increase shortfall odds (+40.6% per timekeeper), while longer duration slightly reduces shortfall odds (-0.11% per day).
 
-### stage 2 gamma
-Only matter type and number_of_timekeepers drive the dollar amount once a shortfall occurs. Duration is no longer statistcally signficant. 
+### Stage 2 gamma
+Only matter type and number_of_timekeepers (+22.4% per timekeeper) drive the dollar amount once a shortfall occurs. Duration is no longer statistically significant (p = 0.161)
+
+### Outlier Detection:
+**Cook's Distance** 
+Diagnostic checks of Cook's distance identified observations 222, 74 and 54 as the highest influence points, which were all well below the standard 0.5 threshold. 
+
+![Cook's Distance](outputs/cooks_distance.png)
+
